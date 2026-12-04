@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- Preview: serve this folder (python3 -m http.server) and open example.html?date=2026-12-24 -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Christmas vibes</title>
+    <link rel="stylesheet" href="christmas.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 120px 16px;
+        background: #1d2a44;
+        font-family: system-ui, sans-serif;
+      }
+      .card {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 24px;
+        border-radius: 16px;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card" id="card">
+      <h1>A card</h1>
+      <p>Tap the snowman for a trick, hold him to throw snow. <a href="#">Links still work</a> under the snow.</p>
+    </div>
+    <script type="module">
+      import { mountChristmas, isChristmasTime } from "./christmas.js";
+      if (isChristmasTime()) mountChristmas({ snowmanHost: document.getElementById("card") });
+    </script>
+  </body>
+</html>

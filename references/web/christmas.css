@@ -1,0 +1,310 @@
+/* Christmas vibes (christmas.js). Everything is prefixed xmas- so it can't clash with the project. */
+
+/* One size for everything: the snowman's height. Set --christmas-size on :root to tune it. */
+.xmas-overlay,
+.xmas-spot {
+  --xmas-size: var(--christmas-size, clamp(48px, 2vw + 40px, 72px));
+}
+
+/* Snow and sleigh above the page, never in the way of a click */
+.xmas-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  overflow: hidden;
+}
+.xmas-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Sleigh: flies right to left now and then */
+.xmas-sleigh {
+  position: absolute;
+  top: 9vh;
+  left: 0;
+  width: calc(var(--xmas-size) * 2.6); /* the reindeer at the snowman's scale, a little way off */
+  visibility: hidden;
+}
+.xmas-sleigh svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.xmas-sleigh.flying {
+  visibility: visible;
+  will-change: transform;
+  animation: xmas-sleigh-fly 16s linear both;
+}
+@keyframes xmas-sleigh-fly {
+  from {
+    transform: translate(105vw, 6vh);
+  }
+  50% {
+    transform: translate(40vw, -2vh);
+  }
+  to {
+    transform: translate(-40vw, 4vh);
+  }
+}
+.xmas-sleigh .deer {
+  animation: xmas-deer-bob 0.8s ease-in-out infinite alternate;
+}
+.xmas-sleigh .legs {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: xmas-deer-gallop 0.4s ease-in-out infinite alternate;
+}
+.xmas-sleigh .nose-glow {
+  animation: xmas-nose-glow 1.2s ease-in-out infinite alternate;
+}
+@keyframes xmas-deer-bob {
+  to {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes xmas-deer-gallop {
+  from {
+    transform: skewX(-18deg);
+  }
+  to {
+    transform: skewX(18deg);
+  }
+}
+@keyframes xmas-nose-glow {
+  to {
+    opacity: 0.6;
+  }
+}
+
+/* Snowman: standing on his host's top edge near the right, or in the bottom-left corner */
+.xmas-spot {
+  position: absolute;
+  bottom: calc(100% - 3px); /* sunk a little into the edge */
+  right: calc(var(--xmas-size) * 0.45);
+  z-index: 1;
+  pointer-events: none;
+}
+.xmas-spot-corner {
+  position: fixed;
+  bottom: 12px;
+  left: 16px;
+  right: auto;
+  z-index: 9999;
+}
+.xmas-snowman {
+  display: block;
+  height: var(--xmas-size);
+  aspect-ratio: 26 / 42;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.xmas-snowman:focus-visible {
+  outline: 2px solid #6fa8ff;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.xmas-figure {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  /* No filter here: on an always-animating SVG it re-rasterizes every frame. The shadow is in the SVG. */
+  /* Pressed: shrinks a little; held: squishes as --charge (0..1) fills. `scale`, so it stacks with
+     the tricks' transform animations. Released, he springs back. */
+  scale: calc(1 - var(--press, 0) * 0.06 + var(--charge, 0) * 0.1) calc(1 - var(--press, 0) * 0.06 - var(--charge, 0) * 0.16);
+  transition:
+    scale 0.3s cubic-bezier(0.3, 1.8, 0.5, 1),
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.xmas-snowman.pressed .xmas-figure {
+  --press: 1;
+  transition:
+    scale 0.08s ease-out,
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.xmas-snowman .hat-tilt {
+  transform: rotate(-10deg);
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+.xmas-snowman .hat {
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+
+/* Idle: a slow sway, a blink now and then, the scarf end fluttering */
+.xmas-snowman .sway {
+  transform-box: view-box;
+  transform-origin: 50% 100%;
+  animation: xmas-snowman-sway 5s ease-in-out infinite alternate;
+}
+.xmas-snowman .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmas-snowman-blink 5.5s infinite;
+}
+.xmas-snowman .scarf-tail {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: xmas-snowman-scarf 1.8s ease-in-out infinite alternate;
+}
+@keyframes xmas-snowman-sway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes xmas-snowman-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes xmas-snowman-scarf {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+
+/* Tricks */
+.xmas-snowman.hop .xmas-figure {
+  animation: xmas-snowman-hop 0.7s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.xmas-snowman.tip-hat .hat {
+  animation: xmas-snowman-tip-hat 1.2s ease-in-out;
+}
+.xmas-snowman.toss-hat .hat {
+  animation: xmas-snowman-toss-hat 1.4s ease-in-out;
+}
+.xmas-snowman.pop .xmas-figure {
+  animation: xmas-snowman-pop 0.7s ease-out;
+}
+@keyframes xmas-snowman-pop {
+  15% {
+    transform: scale(1.25, 0.7);
+  }
+  40% {
+    transform: translateY(-18%) scale(0.88, 1.15);
+  }
+  70% {
+    transform: scale(1.06, 0.95);
+  }
+}
+.xmas-snowman.melted .xmas-figure {
+  transform: scale(1.5, 0.2);
+  transition: transform 1.4s ease-in;
+}
+/* Crouch, jump, land with a squash, settle */
+@keyframes xmas-snowman-hop {
+  15% {
+    transform: scale(1.12, 0.84);
+  }
+  40% {
+    transform: translateY(-28%) scale(0.92, 1.1);
+  }
+  65% {
+    transform: scale(1.1, 0.88);
+  }
+  85% {
+    transform: scale(0.97, 1.03);
+  }
+}
+@keyframes xmas-snowman-tip-hat {
+  30%,
+  70% {
+    transform: translateY(-2px) rotate(-28deg);
+  }
+}
+@keyframes xmas-snowman-toss-hat {
+  45% {
+    transform: translateY(-34px) rotate(360deg);
+  }
+  80% {
+    transform: translateY(0) rotate(720deg);
+  }
+  90% {
+    transform: translateY(1px) rotate(720deg) scaleY(0.9);
+  }
+  to {
+    transform: rotate(720deg);
+  }
+}
+
+/* Hold: trembles harder as --charge rises */
+.xmas-snowman.charging .xmas-figure {
+  animation: xmas-snowman-tremble 0.09s linear infinite alternate;
+}
+@keyframes xmas-snowman-tremble {
+  from {
+    transform: translateX(calc(var(--charge, 0) * -3px));
+  }
+  to {
+    transform: translateX(calc(var(--charge, 0) * 3px));
+  }
+}
+/* Speech bubble: springs out beside his head */
+.xmas-bubble {
+  position: absolute;
+  bottom: calc(100% - 20px);
+  right: calc(100% + 4px);
+  width: max-content;
+  max-width: 220px;
+  padding: 5px 9px;
+  border-radius: 10px 10px 2px 10px;
+  background: #fff;
+  color: #292e3d;
+  font: 600 clamp(12px, calc(var(--xmas-size) * 0.19), 16px) / 1.3 system-ui, sans-serif;
+  box-shadow: 0 1px 3px rgba(51, 77, 115, 0.3);
+  transform-origin: 100% 100%;
+  transform: scale(0.3);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 0.2s ease-in,
+    opacity 0.2s ease-in,
+    visibility 0s 0.2s;
+}
+.xmas-spot-corner .xmas-bubble {
+  right: auto;
+  left: calc(100% + 4px);
+  border-radius: 10px 10px 10px 2px;
+  transform-origin: 0 100%;
+}
+.xmas-bubble.show {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.15s ease-out;
+}
+
+/* Reduce Motion: he stands still; snow and sleigh are already off in christmas.js */
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snowman *,
+  .xmas-spot {
+    animation: none !important;
+    transition: none !important;
+  }
+}
